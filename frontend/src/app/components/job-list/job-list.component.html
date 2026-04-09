@@ -1,0 +1,123 @@
+<!-- components/job-list/job-list.component.html -->
+<div class="jobs-page">
+
+  <!-- Hero search bar -->
+  <div class="search-hero">
+    <h1>Find Your Dream Job 🚀</h1>
+    <p>{{ totalJobs }} opportunities waiting for you</p>
+
+    <div class="search-bar">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by title, company or skill..."
+        class="search-input"
+      />
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>📍 Location</label>
+      <select [(ngModel)]="locationFilter" (ngModelChange)="onFilterChange()">
+        <option value="">All Locations</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Pune">Pune</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Mumbai">Mumbai</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>🏢 Work Mode</label>
+      <select [(ngModel)]="modeFilter" (ngModelChange)="onFilterChange()">
+        <option value="">All Modes</option>
+        <option value="Remote">Remote</option>
+        <option value="Hybrid">Hybrid</option>
+        <option value="Work From Office">Work From Office</option>
+      </select>
+    </div>
+
+    <button class="btn-clear" (click)="clearFilters()" *ngIf="searchQuery || locationFilter || modeFilter">
+      ✕ Clear Filters
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <div class="spinner-lg"></div>
+    <p>Loading jobs...</p>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-state" *ngIf="errorMsg && !isLoading">
+    <p>{{ errorMsg }}</p>
+    <button class="btn-retry" (click)="loadJobs()">Retry</button>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!isLoading && !errorMsg && jobs.length === 0">
+    <span>😕</span>
+    <h3>No jobs found</h3>
+    <p>Try different keywords or clear the filters.</p>
+    <button class="btn-clear" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- Jobs grid -->
+  <div class="jobs-grid" *ngIf="!isLoading && jobs.length > 0">
+    <div
+      class="job-card"
+      *ngFor="let job of jobs"
+      (click)="viewDetail(job.id)"
+    >
+      <!-- Card header -->
+      <div class="card-header">
+        <div class="company-logo" [style.background]="job.color">
+          {{ job.logo }}
+        </div>
+        <div class="card-meta">
+          <h3 class="job-title">{{ job.title }}</h3>
+          <p class="company-name">{{ job.company }}</p>
+        </div>
+        <button
+          class="save-btn"
+          [class.saved]="isSaved(job.id)"
+          (click)="toggleSave(job, $event)"
+          [title]="isSaved(job.id) ? 'Remove bookmark' : 'Save job'"
+        >
+          {{ isSaved(job.id) ? '🔖' : '🏷️' }}
+        </button>
+      </div>
+
+      <!-- Tags -->
+      <div class="card-tags">
+        <span class="tag tag-location">📍 {{ job.location }}</span>
+        <span class="tag tag-mode">🏢 {{ job.mode }}</span>
+        <span class="tag tag-type">💼 {{ job.type }}</span>
+      </div>
+
+      <!-- Details row -->
+      <div class="card-details">
+        <span class="detail">💰 {{ job.salary }}</span>
+        <span class="detail">⏱️ {{ job.experience }}</span>
+      </div>
+
+      <!-- Skills -->
+      <div class="card-skills">
+        <span class="skill-chip" *ngFor="let skill of job.skills | slice:0:4">{{ skill }}</span>
+        <span class="skill-more" *ngIf="job.skills.length > 4">+{{ job.skills.length - 4 }}</span>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <span class="posted-date">📅 Posted {{ job.postedAt }}</span>
+        <button class="btn-apply">View & Apply →</button>
+      </div>
+    </div>
+  </div>
+
+</div>

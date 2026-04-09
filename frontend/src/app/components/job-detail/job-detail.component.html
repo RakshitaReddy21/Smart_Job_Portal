@@ -1,0 +1,109 @@
+<!-- components/job-detail/job-detail.component.html -->
+<div class="detail-page">
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <div class="spinner-lg"></div>
+    <p>Loading job details...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" *ngIf="errorMsg && !isLoading">
+    <p>{{ errorMsg }}</p>
+    <button (click)="goBack()">← Back to Jobs</button>
+  </div>
+
+  <!-- Job detail -->
+  <div *ngIf="job && !isLoading" class="detail-container">
+
+    <!-- Back button -->
+    <button class="btn-back" (click)="goBack()">← Back to Jobs</button>
+
+    <!-- Header card -->
+    <div class="detail-card">
+      <div class="detail-header">
+        <div class="company-logo" [style.background]="job.color">{{ job.logo }}</div>
+        <div class="header-info">
+          <h1 class="job-title">{{ job.title }}</h1>
+          <p class="company">{{ job.company }} · {{ job.location }}</p>
+          <div class="header-tags">
+            <span class="tag tag-location">📍 {{ job.location }}</span>
+            <span class="tag tag-mode">🏢 {{ job.mode }}</span>
+            <span class="tag tag-type">💼 {{ job.type }}</span>
+          </div>
+        </div>
+        <button class="save-btn" (click)="toggleSave()" [title]="isSaved ? 'Remove' : 'Save'">
+          {{ isSaved ? '🔖 Saved' : '🏷️ Save' }}
+        </button>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-icon">💰</span>
+          <div>
+            <p class="stat-label">Salary</p>
+            <p class="stat-value">{{ job.salary }}</p>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">⏱️</span>
+          <div>
+            <p class="stat-label">Experience</p>
+            <p class="stat-value">{{ job.experience }}</p>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">📅</span>
+          <div>
+            <p class="stat-label">Apply Before</p>
+            <p class="stat-value">{{ job.deadline }}</p>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">📮</span>
+          <div>
+            <p class="stat-label">Posted</p>
+            <p class="stat-value">{{ job.postedAt }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="detail-body">
+
+      <!-- Description -->
+      <section class="detail-section">
+        <h2>About This Role</h2>
+        <p class="description">{{ job.description }}</p>
+      </section>
+
+      <!-- Responsibilities -->
+      <section class="detail-section">
+        <h2>Key Responsibilities</h2>
+        <ul class="resp-list">
+          <li *ngFor="let r of job.responsibilities">{{ r }}</li>
+        </ul>
+      </section>
+
+      <!-- Skills required -->
+      <section class="detail-section">
+        <h2>Skills Required</h2>
+        <div class="skills-wrap">
+          <span class="skill-chip" *ngFor="let skill of job.skills">{{ skill }}</span>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="cta-bar">
+        <div>
+          <p class="cta-note">✅ Deadline: <strong>{{ job.deadline }}</strong></p>
+          <p class="cta-sub">Apply before the deadline — spots are limited!</p>
+        </div>
+        <button class="btn-apply-big" (click)="applyNow()">Apply Now →</button>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,76 @@
+<!-- components/login/login.component.html -->
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Branding -->
+    <div class="auth-brand">
+      <span class="brand-icon">🎯</span>
+      <h1>PrepSmart AI Lite</h1>
+      <p>Your smart job search companion</p>
+    </div>
+
+    <h2 class="auth-title">Welcome Back!</h2>
+
+    <!-- Error message -->
+    <div class="alert alert-error" *ngIf="errorMsg">
+      ⚠️ {{ errorMsg }}
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          [class.invalid]="email.invalid && email.touched"
+        />
+        <span class="field-error" *ngIf="email.invalid && email.touched">
+          {{ email.errors?.['required'] ? 'Email is required.' : 'Enter a valid email.' }}
+        </span>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input
+            id="password"
+            [type]="showPass ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Min 6 characters"
+            [class.invalid]="password.invalid && password.touched"
+          />
+          <button type="button" class="toggle-pass" (click)="showPass = !showPass">
+            {{ showPass ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field-error" *ngIf="password.invalid && password.touched">
+          {{ password.errors?.['required'] ? 'Password is required.' : 'Minimum 6 characters.' }}
+        </span>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-primary" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Login →</span>
+        <span *ngIf="isLoading" class="spinner">Logging in...</span>
+      </button>
+    </form>
+
+    <!-- Demo credentials shortcut -->
+    <div class="demo-hint">
+      <p>🧪 Try the demo account:</p>
+      <button class="btn-demo" (click)="fillDemo()">Fill Demo Credentials</button>
+    </div>
+
+    <p class="auth-footer">
+      Don't have an account?
+      <a routerLink="/register">Create one free →</a>
+    </p>
+
+  </div>
+</div>

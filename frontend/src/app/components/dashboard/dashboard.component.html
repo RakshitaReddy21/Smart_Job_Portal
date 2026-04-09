@@ -1,0 +1,140 @@
+<!-- components/dashboard/dashboard.component.html -->
+<div class="dashboard-page">
+
+  <!-- Top bar / Profile -->
+  <div class="dash-header">
+    <div class="profile-row">
+      <div class="profile-avatar">{{ initials }}</div>
+      <div class="profile-info">
+        <h1>Welcome back, {{ currentUser?.name }}! 👋</h1>
+        <p>{{ currentUser?.email }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-grid">
+    <div class="stat-card stat-blue">
+      <div class="stat-number">{{ stats.totalApplied }}</div>
+      <div class="stat-label">Total Applied</div>
+      <div class="stat-icon">📤</div>
+    </div>
+    <div class="stat-card stat-yellow">
+      <div class="stat-number">{{ stats.underReview }}</div>
+      <div class="stat-label">Under Review</div>
+      <div class="stat-icon">🔍</div>
+    </div>
+    <div class="stat-card stat-purple">
+      <div class="stat-number">{{ stats.shortlisted }}</div>
+      <div class="stat-label">Shortlisted</div>
+      <div class="stat-icon">⭐</div>
+    </div>
+    <div class="stat-card stat-green">
+      <div class="stat-number">{{ stats.selected }}</div>
+      <div class="stat-label">Selected</div>
+      <div class="stat-icon">🎉</div>
+    </div>
+    <div class="stat-card stat-red">
+      <div class="stat-number">{{ stats.rejected }}</div>
+      <div class="stat-label">Rejected</div>
+      <div class="stat-icon">❌</div>
+    </div>
+    <div class="stat-card stat-indigo">
+      <div class="stat-number">{{ stats.totalJobsAvailable }}</div>
+      <div class="stat-label">Jobs Available</div>
+      <div class="stat-icon">💼</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="dash-body">
+
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="activeTab === 'applications'"
+        (click)="setTab('applications')">
+        📤 My Applications ({{ applications.length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'saved'"
+        (click)="setTab('saved')">
+        🔖 Saved Jobs ({{ savedJobs.length }})
+      </button>
+    </div>
+
+    <!-- ── Applications Tab ─────────────────────────────── -->
+    <div *ngIf="activeTab === 'applications'">
+
+      <!-- Loading -->
+      <div class="loading-state" *ngIf="isLoadingApps">
+        <div class="spinner"></div>
+        <p>Loading your applications...</p>
+      </div>
+
+      <!-- Empty -->
+      <div class="empty-state" *ngIf="!isLoadingApps && applications.length === 0">
+        <span>📭</span>
+        <h3>No applications yet</h3>
+        <p>Start applying to jobs to track them here.</p>
+        <a routerLink="/jobs" class="btn-browse">Browse Jobs →</a>
+      </div>
+
+      <!-- Applications list -->
+      <div class="app-list" *ngIf="!isLoadingApps && applications.length > 0">
+        <div class="app-card" *ngFor="let app of applications">
+          <div class="app-left">
+            <div class="app-logo" [style.background]="app.job?.color || '#4f46e5'">
+              {{ app.job?.logo || '?' }}
+            </div>
+            <div class="app-info">
+              <h4>{{ app.jobTitle }}</h4>
+              <p>{{ app.company }} · {{ app.location }}</p>
+              <p class="app-date">Applied: {{ app.appliedAt | date:'mediumDate' }}</p>
+            </div>
+          </div>
+          <div class="app-right">
+            <span class="status-badge" [ngClass]="getStatusClass(app.status)">
+              {{ app.status }}
+            </span>
+            <button class="btn-withdraw" (click)="withdraw(app.id)">Withdraw</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Saved Jobs Tab ────────────────────────────────── -->
+    <div *ngIf="activeTab === 'saved'">
+
+      <div class="loading-state" *ngIf="isLoadingSaved">
+        <div class="spinner"></div>
+        <p>Loading saved jobs...</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoadingSaved && savedJobs.length === 0">
+        <span>🏷️</span>
+        <h3>No saved jobs</h3>
+        <p>Bookmark jobs from the listings to review them later.</p>
+        <a routerLink="/jobs" class="btn-browse">Browse Jobs →</a>
+      </div>
+
+      <div class="saved-grid" *ngIf="!isLoadingSaved && savedJobs.length > 0">
+        <div class="saved-card" *ngFor="let job of savedJobs">
+          <div class="saved-top">
+            <div class="job-logo" [style.background]="job.color">{{ job.logo }}</div>
+            <div class="saved-info">
+              <h4>{{ job.title }}</h4>
+              <p>{{ job.company }} · {{ job.location }}</p>
+            </div>
+          </div>
+          <div class="saved-tags">
+            <span class="tag">💰 {{ job.salary }}</span>
+            <span class="tag">🏢 {{ job.mode }}</span>
+          </div>
+          <div class="saved-actions">
+            <a [routerLink]="['/jobs', job.id, 'apply']" class="btn-apply-sm">Apply Now →</a>
+            <button class="btn-unsave" (click)="unsaveJob(job.id)">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

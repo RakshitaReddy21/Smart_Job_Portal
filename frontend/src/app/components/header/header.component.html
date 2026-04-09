@@ -1,0 +1,35 @@
+<!-- components/header/header.component.html -->
+<header class="header">
+  <nav class="navbar">
+    <!-- Logo -->
+    <a routerLink="/jobs" class="logo">
+      <span class="logo-icon">🎯</span>
+      <span class="logo-text">PrepSmart <span class="logo-accent">AI Lite</span></span>
+    </a>
+
+    <!-- Hamburger (mobile) -->
+    <button class="hamburger" (click)="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- Nav Links -->
+    <ul class="nav-links" [class.open]="menuOpen">
+      <ng-container *ngIf="isLoggedIn; else guestLinks">
+        <li><a routerLink="/jobs"      routerLinkActive="active" (click)="menuOpen=false">Browse Jobs</a></li>
+        <li><a routerLink="/dashboard" routerLinkActive="active" (click)="menuOpen=false">Dashboard</a></li>
+        <li class="user-info">
+          <span class="avatar">{{ currentUser?.name?.charAt(0) | uppercase }}</span>
+          <span class="user-name">{{ currentUser?.name }}</span>
+        </li>
+        <li>
+          <button class="btn-logout" (click)="logout()">Logout</button>
+        </li>
+      </ng-container>
+
+      <ng-template #guestLinks>
+        <li><a routerLink="/login"    routerLinkActive="active" (click)="menuOpen=false">Login</a></li>
+        <li><a routerLink="/register" class="btn-register"       (click)="menuOpen=false">Sign Up Free</a></li>
+      </ng-template>
+    </ul>
+  </nav>
+</header>

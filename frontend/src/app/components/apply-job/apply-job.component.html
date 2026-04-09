@@ -1,0 +1,96 @@
+<!-- components/apply-job/apply-job.component.html -->
+<div class="apply-page">
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <div class="spinner-lg"></div>
+    <p>Loading application form...</p>
+  </div>
+
+  <!-- Success state -->
+  <div class="success-card" *ngIf="successMsg">
+    <div class="success-icon">🎉</div>
+    <h2>Application Submitted!</h2>
+    <p>{{ successMsg }}</p>
+    <p class="redirect-note">Redirecting to your dashboard...</p>
+  </div>
+
+  <!-- Application form -->
+  <div class="apply-container" *ngIf="job && !isLoading && !successMsg">
+
+    <button class="btn-back" (click)="goBack()">← Back to Job</button>
+
+    <!-- Job summary mini card -->
+    <div class="job-summary-card">
+      <div class="job-logo" [style.background]="job.color">{{ job.logo }}</div>
+      <div class="job-info">
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.company }} · {{ job.location }}</p>
+        <p class="salary">💰 {{ job.salary }} &nbsp; ⏱️ {{ job.experience }}</p>
+      </div>
+    </div>
+
+    <!-- Application form -->
+    <div class="form-card">
+      <h2>📝 Submit Your Application</h2>
+      <p class="form-sub">Fill in the details below. Make it count — this is your first impression!</p>
+
+      <div class="alert alert-error" *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
+
+      <form [formGroup]="applyForm" (ngSubmit)="onSubmit()">
+
+        <!-- Cover letter -->
+        <div class="form-group">
+          <label>
+            Cover Letter *
+            <span class="char-count" [class.warn]="charCount < 50">
+              {{ charCount }} / min 50 chars
+            </span>
+          </label>
+          <textarea
+            formControlName="coverLetter"
+            rows="7"
+            placeholder="Tell the employer why you're a great fit. Mention your relevant skills, experience, and what excites you about this role..."
+            [class.invalid]="coverLetter.invalid && coverLetter.touched"
+          ></textarea>
+          <span class="field-error" *ngIf="coverLetter.invalid && coverLetter.touched">
+            {{ coverLetter.errors?.['required'] ? 'Cover letter is required.' : 'Write at least 50 characters.' }}
+          </span>
+          <p class="field-hint">💡 Tip: Mention a specific skill from the job description to stand out.</p>
+        </div>
+
+        <!-- Resume link -->
+        <div class="form-group">
+          <label>Resume / Portfolio Link *</label>
+          <input
+            type="url"
+            formControlName="resumeLink"
+            placeholder="https://drive.google.com/your-resume.pdf"
+            [class.invalid]="resumeLink.invalid && resumeLink.touched"
+          />
+          <span class="field-error" *ngIf="resumeLink.invalid && resumeLink.touched">
+            {{ resumeLink.errors?.['required'] ? 'Resume link is required.' : 'Enter a valid URL (starts with http/https).' }}
+          </span>
+          <p class="field-hint">📎 Use a Google Drive, Dropbox, or portfolio link.</p>
+        </div>
+
+        <!-- Terms note -->
+        <div class="terms-note">
+          <span>📋</span>
+          <p>By submitting, you confirm that the information provided is accurate and that you agree to share it with {{ job.company }}.</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="goBack()">Cancel</button>
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">🚀 Submit Application</span>
+            <span *ngIf="isSubmitting">Submitting...</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
